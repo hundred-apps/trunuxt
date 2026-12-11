@@ -67,7 +67,7 @@
       >
         {{ product.tittle }}
       </h3>
-      <div v-if="Number(product.price) > 0" class="mt-auto">
+      <div class="mt-auto">
         <!-- <p
           v-if="Number(product.price_promo) > 0"
           class="text-xs text-gray-400 line-through"
