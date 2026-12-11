@@ -68,7 +68,7 @@
         {{ product.tittle }}
       </h3>
       <div v-if="Number(product.price) > 0" class="mt-auto">
-        <p
+        <!-- <p
           v-if="Number(product.price_promo) > 0"
           class="text-xs text-gray-400 line-through"
         >
@@ -85,6 +85,9 @@
         </p>
       </div>
       <p v-else class="text-sm text-gray-500 italic">
+        {{ $t("label.writeToUs") }}
+      </p> -->
+      <p class="text-sm text-gray-500 italic">
         {{ $t("label.writeToUs") }}
       </p>
     </div>

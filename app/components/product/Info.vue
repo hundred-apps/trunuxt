@@ -32,22 +32,19 @@
     <div class="md:mb-6">
       <div class="flex flex-wrap items-end gap-2">
         <!-- Jika harga tersedia -->
-        <div
+        <!-- <div
           v-if="displayPrice"
           class="text-3xl lg:text-4xl font-bold text-orange-500"
         >
+        
           Rp {{ formatPrice(displayPrice) }}
         </div>
-
-        <!-- Jika harga 0 atau tidak tersedia -->
         <div
           v-else-if="isPriceHidden"
           class="text-2xl lg:text-3xl font-bold text-gray-700"
         >
           {{ $t("page.product.text.contactUs") }}
         </div>
-
-        <!-- Harga Coret (Promo) -->
         <div
           v-if="product.price_promo > 0"
           class="text-lg text-gray-400 line-through"
@@ -55,12 +52,14 @@
           Rp {{ formatPrice(Number(product.price)) }}
         </div>
 
-        <!-- Badge Hemat -->
         <div
           v-if="product.price_promo > 0"
           class="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full"
         >
           {{ $t("page.product.text.save") }} {{ discountPercent }}%
+        </div> -->
+        <div class="text-2xl lg:text-3xl font-bold text-gray-700">
+          {{ $t("page.product.text.contactUs") }}
         </div>
       </div>
       <div v-if="product.moq > 0" class="text-sm text-gray-600 mt-1">
@@ -71,14 +70,9 @@
     </div>
 
     <!-- ===== TAGS: Mobile (below price) ===== -->
-    <div
-      v-if="displayTags.length > 0"
-      class="mt-4 md:hidden"
-    >
+    <div v-if="displayTags.length > 0" class="mt-4 md:hidden">
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-sm text-gray-500"
-          >{{ $t("page.tag.title") }} :</span
-        >
+        <span class="text-sm text-gray-500">{{ $t("page.tag.title") }} :</span>
         <Trulink
           v-for="tag in displayTags"
           :key="tag.id"
@@ -165,11 +159,12 @@
     </div>
 
     <!-- TAGS: Desktop (above share section) -->
-    <div v-if="displayTags.length > 0" class="hidden md:block mt-6 pt-6 border-t border-gray-100">
+    <div
+      v-if="displayTags.length > 0"
+      class="hidden md:block mt-6 pt-6 border-t border-gray-100"
+    >
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-sm text-gray-500"
-          >{{ $t("page.tag.title") }} :</span
-        >
+        <span class="text-sm text-gray-500">{{ $t("page.tag.title") }} :</span>
         <Trulink
           v-for="tag in displayTags"
           :key="tag.id"
