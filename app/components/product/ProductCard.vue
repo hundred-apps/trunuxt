@@ -87,9 +87,10 @@
       <p v-else class="text-sm text-gray-500 italic">
         {{ $t("label.writeToUs") }}
       </p> -->
-      <p class="text-sm text-gray-500 italic">
-        {{ $t("label.writeToUs") }}
-      </p>
+        <p class="text-sm text-gray-500 italic">
+          {{ $t("label.writeToUs") }}
+        </p>
+      </div>
     </div>
   </Trulink>
 </template>
