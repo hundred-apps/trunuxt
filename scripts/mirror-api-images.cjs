@@ -11,11 +11,11 @@
  *   muncul; frontend memakai fallback /image/noimage.png.
  *
  * YANG DI-MIRROR (hanya file yang dipakai API):
- *   image/product   -> gambar utama produk      (dari product-search)
- *   image/galery    -> galeri produk            (dari product/{id})
- *   image/artikel   -> gambar artikel           (dari article-read)
+ *   image/product   -> gambar utama produk      (dari product-es)
+ *   image/galery    -> galeri produk            (dari product-es/{id})
+ *   image/artikel   -> gambar artikel           (dari article-read-es)
  *   image/promo     -> gambar promo             (dari promo-read)
- *   upload/categori -> gambar kategori & brand  (dari category-read)
+ *   upload/categori -> gambar kategori & brand  (dari category-read-es)
  *
  * Output: WebP (desktop 1400px + varian mobile 800px) supaya ringan.
  *
@@ -195,7 +195,7 @@ async function pool(items, worker, size = CONCURRENCY) {
   let total = 0;
   const productDirs = ["image/product", "image/product----", "image/cache"];
   for (;;) {
-    const res = await apiGet("product-search", {
+    const res = await apiGet("product-es", {
       page,
       limit: 100,
       keyword: "",
@@ -214,12 +214,12 @@ async function pool(items, worker, size = CONCURRENCY) {
 
   // galeri: ambil dari detail produk (hanya produk yang punya galeri)
   const detailIds = [];
-  const search = await apiGet("product-search", { page: 1, limit: 100, keyword: "" });
+  const search = await apiGet("product-es", { page: 1, limit: 100, keyword: "" });
   for (const p of search?.payload || []) {
     if ((p.gallery_img || []).length) detailIds.push(p.id);
   }
   for (const id of detailIds) {
-    const d = await apiGet(`product/${id}`);
+    const d = await apiGet(`product-es/${id}`);
     for (const g of d?.payload?.gallery_img || []) {
       if (g.img) jobs.galery.push(g.img);
     }
@@ -227,7 +227,7 @@ async function pool(items, worker, size = CONCURRENCY) {
   console.log(`API: ${jobs.galery.length} gambar galeri`);
 
   // artikel
-  const art = await apiGet("article-read");
+  const art = await apiGet("article-read-es");
   const arts = [].concat(
     art?.payload?.list_article || [],
     art?.payload?.main_article || [],
@@ -249,7 +249,7 @@ async function pool(items, worker, size = CONCURRENCY) {
   console.log(`API: ${jobs.promo.length} gambar promo`);
 
   // kategori + brand
-  const cat = await apiGet("category-read");
+  const cat = await apiGet("category-read-es");
   const flat = [];
   const walk = (nodes) => {
     for (const n of nodes || []) {

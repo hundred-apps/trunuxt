@@ -394,13 +394,13 @@ const { setTags } = useProductTags();
 // dan sidebar tidak kosong saat pertama dibuka.
 const { data: categoryPayload } = await useAsyncData(
   "search-categories",
-  () => useFetchApi<any>("category-read", "search-categories", "get", null),
+  () => useFetchApi<any>("category-read-es", "search-categories", "get", null),
   { default: () => ({ status: "idle" as const, data: null, code: undefined }) }
 );
 
 const { data: tagsPayload } = await useAsyncData(
   "search-tags",
-  () => useFetchApi<any>("tags/read", "search-tags", "get", null),
+  () => useFetchApi<any>("tags/read-es", "search-tags", "get", null),
   { default: () => ({ status: "idle" as const, data: null, code: undefined }) }
 );
 

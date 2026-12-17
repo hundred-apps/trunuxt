@@ -119,7 +119,7 @@ export function useCategoryFilter(categoryId: number | string) {
     loading.value = true;
     try {
       const response = await useFetchApi<CategoryResponse>(
-        "category-read",
+        "category-read-es",
         "category-tree",
         "get",
         null
@@ -205,7 +205,7 @@ export function useCategoryFilter(categoryId: number | string) {
   async function fetchAllProducts() {
     loading.value = true;
     try {
-      // product-search membatasi limit maks 100 per halaman. Karena API tidak
+      // product-es membatasi limit maks 100 per halaman. Karena API tidak
       // memfilter subcategori server-side, kita muat SEMUA produk dari root
       // category (via jenisproduct) lalu scope ke tree category di client.
       // Mirip CI3 getAllCategoryIdsInTree + where_in('component', ...).
@@ -229,7 +229,7 @@ export function useCategoryFilter(categoryId: number | string) {
         }
 
         const response = await useFetchApi<BaseResponse<Product[]>>(
-          "product-search",
+          "product-es",
           `category-${categoryId}-page${page}`,
           "post",
           body

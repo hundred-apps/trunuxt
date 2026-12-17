@@ -204,7 +204,7 @@ export function useArticleTags() {
 
   const fetchChunk = async (page: number) => {
     const res = await $fetch<ArticleApiResponse>(
-      `${config.public.baseURL}article-read?page=${page}&limit=${CHUNK_SIZE}`,
+      `${config.public.baseURL}article-read-es?page=${page}&limit=${CHUNK_SIZE}`,
       { method: "GET" }
     );
 
@@ -462,7 +462,7 @@ export function useArticleTags() {
   /**
    * Tambahkan satu artikel dari endpoint detail ke cache module.
    * Dibutuhkan ketika artikel tidak muncul di list publik
-   * (`article-read`) namun dirujuk dari chip tag pada halaman detail.
+   * (`article-read-es`) namun dirujuk dari chip tag pada halaman detail.
    */
   const addArticle = (raw: RawArticle): void => {
     const c = ensureCache();

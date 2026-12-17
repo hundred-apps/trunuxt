@@ -5,7 +5,7 @@ import { useFetchApi } from "~/composables/useFetchApi";
 import type { BaseResponse } from "~/types/global";
 
 // --------------------
-// Types (match the real API: /tags/read & /product_tag/read)
+// Types (match the real API: /tags/read-es & /product_tag/read)
 // --------------------
 
 export interface Tag {
@@ -221,7 +221,7 @@ export function useProductTags() {
     inflightLoad = (async () => {
       try {
         const [tagsRes, ptRes] = await Promise.all([
-          useFetchApi<BaseResponse<Tag[]>>("tags/read", "tags-read", "get", null),
+          useFetchApi<BaseResponse<Tag[]>>("tags/read-es", "tags-read", "get", null),
           useFetchApi<BaseResponse<ProductTagItem[]>>(
             "product_tag/read",
             "product-tag-read",

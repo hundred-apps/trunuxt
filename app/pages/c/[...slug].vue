@@ -712,7 +712,7 @@ const updateFilters = (newFilters: any) => {
 const loadCategoryInfo = async () => {
   try {
     const response = await useFetchApi<CategoryResponse>(
-      "category-read",
+      "category-read-es",
       "category-read-c",
       "get",
       null
@@ -861,9 +861,12 @@ const handlePageChange = (page: number) => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-const productPassesFilters = (p: ProductItem): boolean => {
+const productPassesFilters = (
+  p: ProductItem,
+  skipKeywordCheck = false
+): boolean => {
   const kw = (filters.value.search || "").toLowerCase();
-  if (kw) {
+  if (!skipKeywordCheck && kw) {
     const haystack = [
       p.tittle,
       p.partnumber,
@@ -979,15 +982,15 @@ const fetchProducts = async () => {
     if (sortBy.value !== "default") body.sort = sortBy.value;
 
     const response = await useFetchApi<BaseResponse<ProductItem[]>>(
-      "product-search",
+      "product-es",
       `category-${slug}-${currentPage.value}`,
       "post",
       body
     );
 
     if (response.status === "success" && response.data) {
-      const list = (response.data.payload || []).filter(
-        productPassesFilters
+      const list = (response.data.payload || []).filter((p) =>
+        productPassesFilters(p, true)
       ) as ProductItem[];
       const totalItems = response.data.meta?.total || list.length;
       const sortedTotal = totalItems;

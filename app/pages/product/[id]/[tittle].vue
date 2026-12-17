@@ -208,7 +208,7 @@ const fetchDetailProduct = async () => {
   loading.value = true;
   try {
     const response = await useFetchApi<BaseResponse<Product>>(
-      `product/${id}`,
+      `product-es/${id}`,
       `product-${id}`,
       "get",
       null
@@ -257,7 +257,7 @@ const enrichArtikelPreviews = async (target: Product | null) => {
       if (!item?.url) return;
       try {
         const response = await useFetchApi<any>(
-          `article-read/${item.url}`,
+          `article-read-es/${item.url}`,
           `article-read-${item.url}`,
           "get",
           null

@@ -69,9 +69,9 @@ Thumbnail memakai ipx lokal (`/_ipx/f_webp&q_70&s_160x160/...`); endpoint
 
 ## Halaman detail artikel tidak perlu scan 9 halaman
 
-`article-read/{slug}` sudah mengembalikan artikel + related, jadi halaman detail
+`article-read-es/{slug}` sudah mengembalikan artikel + related, jadi halaman detail
 tidak perlu membangun index artikel lokal (yang harusnya scan
-`article-read?page=1..9`). Scan hanya dijalankan kalau section "artikel terkait"
+`article-read-es?page=1..9`). Scan hanya dijalankan kalau section "artikel terkait"
 masuk viewport, dan berhenti begitu dapat 5 artikel.
 
 ## Kalau produk / gambar baru ditambah

@@ -397,7 +397,7 @@ const fetchProducts = async () => {
     if (sortBy.value !== "relevance") body.sort = sortBy.value;
 
     const response = await useFetchApi<BaseResponse<Product[]>>(
-      "product-search",
+      "product-es",
       `search-${searchKeyword.value}-${currentPage.value}`,
       "post",
       body

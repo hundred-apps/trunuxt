@@ -400,7 +400,7 @@ const relatedArticleTags = computed<string[]>(() => articleTags.value);
  * Chip filter memakai tag milik ARTIKEL INI.
  *
  * Sebelumnya chip diambil dari tag artikel `related`, tapi endpoint
- * `article-read/{slug}` mengembalikan `related` dengan kolom `tag` kosong.
+ * `article-read-es/{slug}` mengembalikan `related` dengan kolom `tag` kosong.
  * Akibatnya `relatedArticleTags` selalu [] dan blok filter tidak pernah tampil.
  */
 const localRelatedArticles = computed<CardArticle[]>(() => {
@@ -453,7 +453,7 @@ const toggleRelatedTag = (tag: string) => {
 
 /**
  * Index artikel lokal (yang punya tag) dibangun dengan scan
- * `article-read?page=1..9`. Scan itu berat, jadi TIDAK dijalankan saat page
+ * `article-read-es?page=1..9`. Scan itu berat, jadi TIDAK dijalankan saat page
  * load - baru saat section "artikel terkait" mau terlihat, dan berhenti begitu
  * dapat 5 artikel (jumlah slot related).
  */
@@ -518,7 +518,7 @@ const formatDate = (date: string) => {
 const fetchTrendingArticles = async () => {
   try {
     const response = await useFetchApi<BaseResponse<Article>>(
-      `article-read`,
+      `article-read-es`,
       `trending-articles`,
       "get",
       null
@@ -549,7 +549,7 @@ const fetchTrendingArticles = async () => {
 const fetchRelatedArticles = async () => {
   try {
     const response = await useFetchApi<BaseResponse<Article>>(
-      `article-read/${slug.value}`,
+      `article-read-es/${slug.value}`,
       `article-trending-${slug.value}`,
       "get",
       null
@@ -581,7 +581,7 @@ const fetchDetailArticle = async () => {
   error.value = null;
   try {
     const response = await useFetchApi<BaseResponse<Article>>(
-      `article-read/${slug.value}`,
+      `article-read-es/${slug.value}`,
       `article-read-${slug.value}`,
       "get",
       null
@@ -638,7 +638,7 @@ const fetchDetailArticle = async () => {
 const fetchCategories = async () => {
   try {
     const response = await useFetchApi<BaseResponse<ProductCategory>>(
-      `category-read/`,
+      `category-read-es`,
       `category-for-ads`,
       "get",
       null
@@ -740,7 +740,7 @@ onMounted(async () => {
 
   // Artikel terkait dari API sudah tampil. Index artikel ber-tag (scan
   // 9 halaman) baru dibangun kalau section terkait mau terlihat - supaya
-  // page load tidak menembak article-read?page=1..9.
+  // page load tidak menembak article-read-es?page=1..9.
   if (import.meta.client && relatedSection.value) {
     relatedObserver = new IntersectionObserver(
       (entries) => {

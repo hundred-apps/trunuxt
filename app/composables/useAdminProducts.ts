@@ -47,8 +47,8 @@ export interface OptionItem {
 
 // ---------------------------------------------------------------------------
 // Kontrak API (diverifikasi langsung ke migrationbe.trumecs.com):
-//   GET    /product/:id            -> detail produk (brand/quality/area = NAMA)
-//   POST   /product-search          -> daftar produk (hanya status "show" default)
+//   GET    /product-es/:id         -> detail produk (brand/quality/area = NAMA)
+//   POST   /product-es             -> daftar produk (hanya status "show" default)
 //   POST   /product/create          -> simpan produk baru
 //   PUT    /product/update          -> ubah produk (body wajib berisi id)
 //   DELETE /product/delete?id=<id>  -> hapus produk
@@ -162,7 +162,7 @@ export function useAdminProducts() {
   const totalPages = ref(0);
   const creators = ref<Creator[]>([]);
   const categories = ref<{ id: number; name: string; parent: string }[]>([]);
-  // Pohon kategori asli dari category-read (root = jenis produk, punya children & brands)
+  // Pohon kategori asli dari category-read-es (root = jenis produk, punya children & brands)
   const categoryRoots = ref<any[]>([]);
   const brands = ref<OptionItem[]>([]);
 
@@ -200,7 +200,7 @@ export function useAdminProducts() {
   // ================= API helpers =================
 
   async function fetchProductSearch(body: Record<string, any>) {
-    const res = await $fetch<any>(`${apiBase()}product-search`, {
+    const res = await $fetch<any>(`${apiBase()}product-es`, {
       method: "POST",
       body,
       headers: authHeaders.value,
@@ -291,7 +291,7 @@ export function useAdminProducts() {
   async function loadMeta() {
     await tagsStore.load();
     const [catRes, adminRes] = await Promise.all([
-      $fetch<any>(`${apiBase()}category-read`, { method: "GET" }).catch(
+      $fetch<any>(`${apiBase()}category-read-es`, { method: "GET" }).catch(
         () => null
       ),
       $fetch<any>(`${apiBase()}admin/read`, { method: "GET" }).catch(() => null),
@@ -575,7 +575,7 @@ export function useAdminProducts() {
 
   async function fetchProductDetail(id: number) {
     try {
-      const res = await $fetch<any>(`${apiBase()}product/${id}`, {
+      const res = await $fetch<any>(`${apiBase()}product-es/${id}`, {
         method: "GET",
         headers: authHeaders.value,
       });
@@ -791,7 +791,7 @@ export function useAdminProducts() {
   /** Muat ulang daftar tag dari API (dipakai setelah menambah tag baru). */
   async function reloadTags() {
     try {
-      const res = await $fetch<any>(`${apiBase()}tags/read`, {
+      const res = await $fetch<any>(`${apiBase()}tags/read-es`, {
         method: "GET",
         headers: authHeaders.value,
       });
@@ -806,7 +806,7 @@ export function useAdminProducts() {
 
   /**
    * Tambah tag baru (dipakai tombol "Tambah tag" di form produk).
-   * Endpoint tag memakai bentuk jamak untuk read (`tags/read`), jadi
+   * Endpoint tag memakai bentuk jamak untuk read (`tags/read-es`), jadi
    * `tags/create` dicoba lebih dulu lalu `tag/create` sebagai cadangan.
    */
   async function createTag(input: {

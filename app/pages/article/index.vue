@@ -512,7 +512,7 @@ const fetchTrendingArticles = async () => {
   try {
     // Ambil 5 artikel untuk featured (misalnya page=1 dengan limit=5)
     const response = await useFetchApi<BaseResponse<Article>>(
-      `article-read`, // Gunakan endpoint yang sama dengan limit
+      `article-read-es`, // Gunakan endpoint yang sama dengan limit
       `trending-articles`,
       "get",
       null
@@ -547,7 +547,7 @@ const fetchFeaturedArticles = async () => {
   try {
     // Ambil 5 artikel untuk featured (misalnya page=1 dengan limit=5)
     const response = await useFetchApi<BaseResponse<Article>>(
-      `article-read?page=1&limit=5`, // Gunakan endpoint yang sama dengan limit
+      `article-read-es?page=1&limit=5`, // Gunakan endpoint yang sama dengan limit
       `featured-articles`,
       "get",
       null
@@ -617,7 +617,7 @@ const fetchArticle = async () => {
   try {
     const page = currentPage.value || 1;
     const response = await useFetchApi<BaseResponse<Article>>(
-      `article-read?page=${page}`,
+      `article-read-es?page=${page}`,
       `article-read-${page}`,
       "get",
       null

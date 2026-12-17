@@ -594,7 +594,7 @@ const fetchCategories = async () => {
 
   try {
     const response = await useFetchApi<any>(
-      "category-read",
+      "category-read-es",
       "category-read",
       "get",
       null

@@ -975,7 +975,7 @@ useHead({
 // SSR data fetching
 const { data: categoriesData, pending: loadingCategories } = await useAsyncData(
   "home-categories",
-  () => useFetchApi<any>("category-read", "home-categories", "get", null),
+  () => useFetchApi<any>("category-read-es", "home-categories", "get", null),
   { default: () => ({ status: "idle" as const, data: null, code: undefined }) }
 );
 
@@ -984,7 +984,7 @@ const { data: categoriesData, pending: loadingCategories } = await useAsyncData(
 // JS selesai -> paling lama di mobile.
 const { data: tagsData } = await useAsyncData(
   "home-tags",
-  () => useFetchApi<any>("tags/read", "home-tags", "get", null),
+  () => useFetchApi<any>("tags/read-es", "home-tags", "get", null),
   { default: () => ({ status: "idle" as const, data: null, code: undefined }) }
 );
 
@@ -1014,7 +1014,7 @@ const { data: featuredGroupsData, pending: loadingFeatured } =
         }
       };
 
-      const catRes = await apiFetch("category-read", "get", null);
+      const catRes = await apiFetch("category-read-es", "get", null);
       if (
         catRes.status !== "success" ||
         !catRes.data?.payload?.category?.products
@@ -1039,7 +1039,7 @@ const { data: featuredGroupsData, pending: loadingFeatured } =
 
       const results = await Promise.all(
         ordered.map(async (root) => {
-          const res = await apiFetch("product-search", "post", {
+          const res = await apiFetch("product-es", "post", {
             page: 1,
             limit: 30,
             jenisproduct: root.name,
@@ -1069,7 +1069,7 @@ const { data: articlesData, pending: loadingArticles } = await useAsyncData(
   "home-articles",
   () =>
     useFetchApi<any>(
-      "article-read?page=1&limit=6",
+      "article-read-es?page=1&limit=6",
       "home-articles",
       "get",
       null
@@ -1201,7 +1201,7 @@ const { data: showcaseData } = await useAsyncData(
       }
     };
 
-    const res = await apiFetch("category-read", "get", null);
+    const res = await apiFetch("category-read-es", "get", null);
     if (res.status !== "success" || !res.data?.payload?.category?.products) {
       return [];
     }

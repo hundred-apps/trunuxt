@@ -278,7 +278,7 @@ const load = async () => {
 };
 
 /**
- * Beberapa artikel (mis. yang tidak tampil di list publik `article-read`)
+ * Beberapa artikel (mis. yang tidak tampil di list publik `article-read-es`)
  * hanya bisa diketahui lewat halaman detail. Saat halaman tag dibuka dengan
  * `?from=<url-artikel>`, kita menambahkan artikel tersebut ke cache supaya
  * halaman tag tidak kosong.
@@ -290,7 +290,7 @@ const injectFromArticle = async () => {
 
   try {
     const response = await useFetchApi<any>(
-      `article-read/${encodeURIComponent(from)}`,
+      `article-read-es/${encodeURIComponent(from)}`,
       `article-read-inject-${from}`,
       "get",
       null

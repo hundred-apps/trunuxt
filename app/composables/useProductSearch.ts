@@ -1,5 +1,5 @@
 // composables/useProductSearch.ts
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type {
   ProductCategory,
@@ -17,13 +17,15 @@ const sharedAllProducts = ref<Product[]>([]);
 const sharedAllBrands = ref<Brand[]>([]);
 const sharedProductsLoaded = ref(false);
 const sharedCategoriesLoaded = ref(false);
+const sharedKeywordCache = new Map<string, Product[]>();
+const KEYWORD_CACHE_MAX = 50;
 
 export function useProductSearch() {
   const route = useRoute();
   const router = useRouter();
 
-  const loading = ref(false);
-  const loadingCategories = ref(false);
+  const loadingCatalog = ref(false);
+  const loadingKeyword = ref(false);
   // ---- State produk & kategori (shared + cache antar navigasi) ----
   const categories = sharedCategories;
   const allProducts = sharedAllProducts;
@@ -37,6 +39,26 @@ export function useProductSearch() {
   const currentPage = ref(1);
   const perPage = ref(20);
   const sortBy = ref("default");
+
+  const keywordResults = ref<Product[]>([]);
+  const activeSearchKeyword = ref("");
+  let searchRequestSeq = 0;
+  let inflightKeyword = "";
+  let inflightKeywordPromise: Promise<void> | null = null;
+  let hasMounted = false;
+
+  onMounted(() => {
+    hasMounted = true;
+  });
+
+  function resetKeywordSearchState() {
+    searchRequestSeq += 1;
+    inflightKeyword = "";
+    inflightKeywordPromise = null;
+    activeSearchKeyword.value = "";
+    keywordResults.value = [];
+    loadingKeyword.value = false;
+  }
 
   const tagsStore = useProductTags();
 
@@ -80,6 +102,18 @@ export function useProductSearch() {
 
   // Keyword lowercase
   const keywordLower = computed(() => keyword.value.trim().toLowerCase());
+  const loadingCategories = ref(false);
+  const loading = computed(() =>
+    keywordLower.value ? loadingKeyword.value : loadingCatalog.value
+  );
+
+  // Sumber produk aktif: jika ada keyword, gunakan hasil Elasticsearch
+  // (mendukung typo tolerance & urutan relevansi _score); jika kosong, pakai katalog penuh.
+  const sourceProducts = computed<Product[]>(() => {
+    const kw = keywordLower.value;
+    if (!kw) return allProducts.value;
+    return activeSearchKeyword.value === kw ? keywordResults.value : [];
+  });
 
   // Set id produk yang cocok dengan tag terpilih (lookup O(1))
   const selectedTagProductIds = computed(() => {
@@ -87,20 +121,14 @@ export function useProductSearch() {
     return tagsStore.productIdsForTags(selectedTagIds.value);
   });
 
-  // Produk yang match seleksi category + brand + keyword (tanpa filter tag)
+  // Produk yang match seleksi category + brand (keyword sudah ditangani Elasticsearch)
   function baseFilteredProducts(): Product[] {
     const subIds = subcategorySet.value;
     const brandName = selectedBrandName.value;
-    const kw = keywordLower.value;
-    return allProducts.value.filter((p) => {
+    return sourceProducts.value.filter((p) => {
       if (subIds.size > 0 && !(p.component && subIds.has(p.component)))
         return false;
       if (brandName && p.brand !== brandName) return false;
-      if (kw) {
-        const haystack =
-          `${p.tittle || ""} ${p.brand || ""} ${p.partnumber || ""}`.toLowerCase();
-        if (!haystack.includes(kw)) return false;
-      }
       return true;
     });
   }
@@ -133,7 +161,7 @@ export function useProductSearch() {
     loadingCategories.value = true;
     try {
       const response = await useFetchApi<CategoryResponse>(
-        "category-read",
+        "category-read-es",
         "search-category-tree",
         "get",
         null
@@ -151,31 +179,153 @@ export function useProductSearch() {
     }
   }
 
+  async function fetchKeywordProducts(rawKeyword: string) {
+    const trimmed = rawKeyword.trim();
+    const kw = trimmed.toLowerCase();
+
+    if (!kw) {
+      resetKeywordSearchState();
+      return;
+    }
+
+    if (activeSearchKeyword.value === kw && !loadingKeyword.value) {
+      return;
+    }
+
+    if (inflightKeyword === kw && inflightKeywordPromise) {
+      return inflightKeywordPromise;
+    }
+
+    const cached = sharedKeywordCache.get(kw);
+    if (cached) {
+      keywordResults.value = [...cached];
+      activeSearchKeyword.value = kw;
+      loadingKeyword.value = false;
+      void tagsStore.load();
+      applyFilters();
+      return;
+    }
+
+    const reqSeq = ++searchRequestSeq;
+    loadingKeyword.value = true;
+    inflightKeyword = kw;
+
+    const run = (async () => {
+      try {
+        const limitPerPage = 100;
+        const tagsPromise = tagsStore.load();
+        const first = await useFetchApi<BaseResponse<Product[]>>(
+          "product-es",
+          `search-es-${kw}-page1`,
+          "post",
+          { page: 1, limit: limitPerPage, keyword: trimmed }
+        );
+
+        if (reqSeq !== searchRequestSeq) return;
+
+        if (first.status !== "success" || !Array.isArray(first.data?.payload)) {
+          keywordResults.value = [];
+          activeSearchKeyword.value = kw;
+          loadingKeyword.value = false;
+          return;
+        }
+
+        keywordResults.value = [...first.data.payload];
+        activeSearchKeyword.value = kw;
+        loadingKeyword.value = false;
+
+        const total = first.data.meta?.total ?? first.data.payload.length;
+        const pages = Math.min(
+          Math.max(1, Math.ceil(total / limitPerPage)),
+          10
+        );
+
+        if (pages > 1) {
+          const CONCURRENCY = 8;
+          for (let p = 2; p <= pages; p += CONCURRENCY) {
+            const slice: Promise<any>[] = [];
+            for (let k = p; k < p + CONCURRENCY && k <= pages; k++) {
+              slice.push(
+                useFetchApi<BaseResponse<Product[]>>(
+                  "product-es",
+                  `search-es-${kw}-page${k}`,
+                  "post",
+                  { page: k, limit: limitPerPage, keyword: trimmed }
+                )
+              );
+            }
+            const results = await Promise.all(slice);
+            if (reqSeq !== searchRequestSeq) return;
+            for (const res of results) {
+              if (res.status === "success" && Array.isArray(res.data?.payload)) {
+                keywordResults.value.push(...res.data.payload);
+              }
+            }
+            applyFilters(false);
+          }
+        }
+
+        if (reqSeq !== searchRequestSeq) return;
+
+        if (sharedKeywordCache.size >= KEYWORD_CACHE_MAX) {
+          const oldestKey = sharedKeywordCache.keys().next().value;
+          if (oldestKey !== undefined) sharedKeywordCache.delete(oldestKey);
+        }
+        sharedKeywordCache.set(kw, [...keywordResults.value]);
+
+        await tagsPromise;
+        if (keywordResults.value.length === 0) {
+          currentPage.value = 1;
+        } else {
+          applyFilters(true);
+        }
+      } catch (e) {
+        console.error("Failed to fetch keyword products:", e);
+      } finally {
+        if (inflightKeyword === kw) {
+          inflightKeyword = "";
+          inflightKeywordPromise = null;
+        }
+        if (reqSeq === searchRequestSeq) {
+          loadingKeyword.value = false;
+        }
+      }
+    })();
+
+    inflightKeywordPromise = run;
+    return run;
+  }
+
   async function fetchAllProducts() {
+    if (keywordLower.value) {
+      await fetchKeywordProducts(keyword.value);
+      return;
+    }
+
     // Sudah pernah di-cache -> tidak perlu request lagi
     if (productsLoaded.value && allProducts.value.length) {
       await tagsStore.load();
       return;
     }
-    loading.value = true;
+    loadingCatalog.value = true;
     try {
       const limitPerPage = 100;
       const first = await useFetchApi<BaseResponse<Product[]>>(
-        "product-search",
+        "product-es",
         "search-products-page1",
         "post",
         { page: 1, limit: limitPerPage, keyword: "" }
       );
 
       if (first.status !== "success" || !first.data?.payload) {
-        loading.value = false;
+        loadingCatalog.value = false;
         return;
       }
 
       // Tampilkan hasil halaman pertama langsung (progressive render)
       allProducts.value = [...first.data.payload];
       // Stop spinner supaya user langsung melihat hasil
-      loading.value = false;
+      loadingCatalog.value = false;
 
       // Data tag diambil paralel dengan halaman produk
       const tagsPromise = tagsStore.load();
@@ -194,7 +344,7 @@ export function useProductSearch() {
         for (let k = p; k < p + CONCURRENCY && k <= pages; k++) {
           slice.push(
             useFetchApi<BaseResponse<Product[]>>(
-              "product-search",
+              "product-es",
               `search-products-page${k}`,
               "post",
               { page: k, limit: limitPerPage, keyword: "" }
@@ -217,7 +367,7 @@ export function useProductSearch() {
     } catch (e) {
       console.error("Failed to fetch products:", e);
     } finally {
-      loading.value = false;
+      loadingCatalog.value = false;
     }
   }
 
@@ -225,7 +375,7 @@ export function useProductSearch() {
 
   function applyFilters(clamp = true) {
     // Data produk belum ada -> jangan clamp halaman (nanti salah)
-    if (!allProducts.value.length) return;
+    if (!sourceProducts.value.length) return;
     const result = baseProducts.value.filter((p) => productHasTags(p.id));
     if (!clamp) return;
     const maxPage = Math.max(1, Math.ceil(result.length / perPage.value));
@@ -342,6 +492,16 @@ export function useProductSearch() {
   function setKeyword(value: string) {
     currentPage.value = 1;
     keyword.value = value;
+    if (import.meta.client) {
+      if (value.trim()) {
+        void fetchKeywordProducts(value);
+      } else {
+        resetKeywordSearchState();
+        if (!productsLoaded.value) {
+          void fetchAllProducts();
+        }
+      }
+    }
     applyFilters();
     syncUrl();
   }
@@ -352,6 +512,10 @@ export function useProductSearch() {
     selectedBrandId.value = null;
     selectedTagIds.value = [];
     keyword.value = "";
+    resetKeywordSearchState();
+    if (import.meta.client && !productsLoaded.value) {
+      void fetchAllProducts();
+    }
     applyFilters();
     syncUrl();
   }
@@ -394,6 +558,20 @@ export function useProductSearch() {
     if (nextKeyword !== keyword.value) keyword.value = nextKeyword;
     if (nextSort !== sortBy.value) sortBy.value = nextSort;
     if (nextPage !== currentPage.value) currentPage.value = nextPage;
+
+    if (import.meta.client && hasMounted) {
+      const nextKwLower = nextKeyword.trim().toLowerCase();
+      if (nextKwLower) {
+        if (activeSearchKeyword.value !== nextKwLower) {
+          void fetchKeywordProducts(nextKeyword);
+        }
+      } else {
+        resetKeywordSearchState();
+        if (!productsLoaded.value && !loadingCatalog.value) {
+          void fetchAllProducts();
+        }
+      }
+    }
 
     applyFilters();
   }
@@ -460,19 +638,14 @@ export function useProductSearch() {
 
   // ============ COUNTS ============
 
-  // Base untuk count: category + brand + keyword (tanpa tag)
+  // Base untuk count: category + brand (keyword sudah ditangani Elasticsearch)
   const countBaseProducts = computed(() => {
     const subIds = subcategorySet.value;
     const brandName = selectedBrandName.value;
-    const kw = keywordLower.value;
-    return allProducts.value.filter((p) => {
+    return sourceProducts.value.filter((p) => {
       if (subIds.size > 0 && !(p.component && subIds.has(p.component)))
         return false;
       if (brandName && p.brand !== brandName) return false;
-      if (kw) {
-        const haystack = `${p.tittle || ""} ${p.brand || ""}`.toLowerCase();
-        if (!haystack.includes(kw)) return false;
-      }
       return true;
     });
   });

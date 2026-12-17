@@ -226,7 +226,7 @@ const { data: categoryPayload } = await useAsyncData(
   "product-categories",
   () =>
     useFetchApi<any>(
-      "category-read",
+      "category-read-es",
       "product-categories",
       "get",
       null
@@ -240,7 +240,7 @@ if (categoryPayload.value?.status === "success") {
 
 const { data: tagsPayload } = await useAsyncData(
   "product-tags",
-  () => useFetchApi<any>("tags/read", "product-tags", "get", null),
+  () => useFetchApi<any>("tags/read-es", "product-tags", "get", null),
   { default: () => ({ status: "idle" as const, data: null, code: undefined }) }
 );
 
