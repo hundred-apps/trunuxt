@@ -394,11 +394,11 @@ const { trackWhatsAppClick } = useAnalytics();
 
 // ============ GAMBAR ============
 const HERO_IMAGE =
-  "https://fe-migration.trumecs.com/principal/machining/hero-2.jpg";
+  "/principal/machining/hero-2.webp";
 const ABOUT_MACHINING_IMAGE =
-  "https://fe-migration.trumecs.com/principal/machining/hero-machining.jpg";
+  "/principal/machining/hero-machining.webp";
 const ABOUT_FABRICATION_IMAGE =
-  "https://fe-migration.trumecs.com/principal/machining/fabrication.jpg";
+  "/principal/machining/fabrication.webp";
 
 // Helper: ambil array dari pesan i18n
 const i18nArr = (key: string) => {

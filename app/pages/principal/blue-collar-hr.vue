@@ -676,7 +676,7 @@ const WA_NUMBER = "6285176912338";
 const EMAIL = "info@trumecs.com";
 const SITE_URL = "https://www.trumecs.com";
 const PAGE_PATH = "/principal/blue-collar-hr";
-const HERO_IMAGE = "/principal/blue-collar/blue-collar-hr.jpg";
+const HERO_IMAGE = "/principal/blue-collar/blue-collar-hr.webp";
 
 const i18nArr = (key: string) => {
   const items = tm(key);

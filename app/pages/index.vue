@@ -1100,13 +1100,13 @@ const categoriesStatic = computed<CategoryStaticCard[]>(() => [
   {
     id: 3,
     title: $t("page.home.categories.items.machiningFabrication"),
-    image: "/home-category-static/fabrication.jpg",
+    image: "/home-category-static/fabrication.webp",
     link: "/principal/machining",
   },
   {
     id: 4,
     title: $t("page.home.categories.items.industrialLubricants"),
-    image: "/home-category-static/lubricants.jpg",
+    image: "/home-category-static/lubricants.webp",
     link: "/principal/industrial-lubricant",
   },
   {
@@ -1118,7 +1118,7 @@ const categoriesStatic = computed<CategoryStaticCard[]>(() => [
   {
     id: 6,
     title: $t("page.home.categories.items.hydraulicHose"),
-    image: "/home-category-static/hose.png",
+    image: "/home-category-static/hose.webp",
     link: "/principal/hydraulic-hose",
   },
   {

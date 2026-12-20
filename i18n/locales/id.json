@@ -1493,23 +1493,23 @@
           "items": [
             {
               "name": "Otomotif",
-              "image": "https://fe-migration.trumecs.com/principal/machining/automotive-2.png"
+              "image": "/principal/machining/automotive-2.webp"
             },
             {
               "name": "Makanan & Minuman",
-              "image": "https://fe-migration.trumecs.com/principal/machining/fnb-2.png"
+              "image": "/principal/machining/fnb-2.webp"
             },
             {
               "name": "Manufaktur",
-              "image": "https://fe-migration.trumecs.com/principal/machining/manufacture-2.png"
+              "image": "/principal/machining/manufacture-2.webp"
             },
             {
               "name": "Penggilingan",
-              "image": "https://fe-migration.trumecs.com/principal/machining/mill-2.png"
+              "image": "/principal/machining/mill-2.webp"
             },
             {
               "name": "Tekstil",
-              "image": "https://fe-migration.trumecs.com/principal/machining/textile-2.png"
+              "image": "/principal/machining/textile-2.webp"
             }
           ]
         },
@@ -2134,7 +2134,7 @@
             },
             {
               "name": "Chain",
-              "image": "/principal/conveyor/chain-conveyor.jpg",
+              "image": "/principal/conveyor/chain-conveyor.webp",
               "description": "Rantai conveyor untuk transmisi daya dan pengangkutan material pada sistem chain conveyor.",
               "specs": [
                 "Roller/attachment chain",
@@ -2211,7 +2211,7 @@
             },
             {
               "name": "Pelabuhan & Logistik",
-              "image": "/principal/conveyor/logistic-con.png"
+              "image": "/principal/conveyor/logistic-con.webp"
             }
           ]
         },
@@ -2242,7 +2242,7 @@
                 "Kurva & diverger",
                 "Untuk pallet & kardus"
               ],
-              "image": "/principal/conveyor/roller-con.png"
+              "image": "/principal/conveyor/roller-con.webp"
             },
             {
               "title": "Chain Conveyor",
@@ -2295,7 +2295,7 @@
             {
               "title": "Vertical Spiral Conveyor",
               "icon": "mdi:rotate-3d-variant",
-              "image": "/principal/conveyor/spiral-con.jpg",
+              "image": "/principal/conveyor/spiral-con.webp",
               "description": "Conveyor spiral vertikal untuk memindahkan produk naik/turun antar level secara kontinu dengan jejak area yang sangat hemat.",
               "features": [
                 "Lintasan spiral kontinu",
@@ -3835,7 +3835,7 @@
                 },
                 {
                   "name": "High Temperature Bearing Grease",
-                  "image": "/principal/bearing/grease-bearing.jpg",
+                  "image": "/principal/bearing/grease-bearing.webp",
                   "description": "Grease untuk aplikasi suhu dan beban tinggi."
                 },
                 {

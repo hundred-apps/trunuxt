@@ -40,6 +40,7 @@
                     height="450"
                     loading="eager"
                     fetchpriority="high"
+                    v-bind="imgAttrs('artikel', article.imgFile)"
                   />
                 </div>
                 <div class="w-2/3 flex flex-col justify-center">
@@ -609,8 +610,6 @@ const createExcerpt = (description: unknown, content: unknown): string => {
   return stripped.length > 150 ? stripped.substring(0, 150) + "..." : stripped;
 };
 
-const articleImageBase = () => "https://www.trumecs.com/public/image/artikel/";
-
 const fetchArticle = async () => {
   loading.value = true;
   error.value = null;
@@ -649,11 +648,8 @@ const transformArticle = (item: Article): CardArticle => ({
   id: item.id,
   url: item.url || `article-${item.id}`,
   title: item.title || "Untitled",
-  image: item.img
-    ? item.img.startsWith("http")
-      ? item.img
-      : `${articleImageBase()}${item.img}`
-    : "",
+  image: imgSrc("artikel", item.img),
+  imgFile: item.img,
   category: extractCategoryFromTags(item.tag),
   date: item.date,
   excerpt: createExcerpt(item.discription_seo, item.value),

@@ -71,6 +71,7 @@ interface Article {
   url: string;
   title: string;
   image: string;
+  imgFile?: string | null;
   category?: string;
   date?: string;
   excerpt?: string;

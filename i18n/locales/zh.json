@@ -1469,23 +1469,23 @@
           "items": [
             {
               "name": "汽车",
-              "image": "https://fe-migration.trumecs.com/principal/machining/automotive.jpg"
+              "image": "/principal/machining/automotive.webp"
             },
             {
               "name": "食品与饮料",
-              "image": "https://fe-migration.trumecs.com/principal/machining/fnb.jpg"
+              "image": "/principal/machining/fnb.webp"
             },
             {
               "name": "制造",
-              "image": "https://fe-migration.trumecs.com/principal/machining/manufacture.jpg"
+              "image": "/principal/machining/manufacture.webp"
             },
             {
               "name": "制粉",
-              "image": "https://fe-migration.trumecs.com/principal/machining/mill.jpg"
+              "image": "/principal/machining/mill.webp"
             },
             {
               "name": "纺织",
-              "image": "https://fe-migration.trumecs.com/principal/machining/textile.jpg"
+              "image": "/principal/machining/textile.webp"
             }
           ]
         },
@@ -2110,7 +2110,7 @@
             },
             {
               "name": "链条",
-              "image": "/principal/conveyor/chain-conveyor.jpg",
+              "image": "/principal/conveyor/chain-conveyor.webp",
               "description": "用于链式输送机动力传输与物料输送的输送链条。",
               "specs": [
                 "滚子/附件链",
@@ -2187,7 +2187,7 @@
             },
             {
               "name": "港口与物流",
-              "image": "/principal/conveyor/logistic-con.png"
+              "image": "/principal/conveyor/logistic-con.webp"
             }
           ]
         },
@@ -2218,7 +2218,7 @@
                 "转弯与分道",
                 "适用于托盘与纸箱"
               ],
-              "image": "/principal/conveyor/roller-con.png"
+              "image": "/principal/conveyor/roller-con.webp"
             },
             {
               "title": "链式输送机",
@@ -2271,7 +2271,7 @@
             {
               "title": "垂直螺旋输送机",
               "icon": "mdi:rotate-3d-variant",
-              "image": "/principal/conveyor/spiral-con.jpg",
+              "image": "/principal/conveyor/spiral-con.webp",
               "description": "用于在不同高度/楼层之间连续上下输送产品的垂直螺旋输送机，占地面积极小。",
               "features": [
                 "连续螺旋输送路径",
@@ -3811,7 +3811,7 @@
                 },
                 {
                   "name": "高温轴承润滑脂",
-                  "image": "/principal/bearing/grease-bearing.jpg",
+                  "image": "/principal/bearing/grease-bearing.webp",
                   "description": "适用于高温与重载工况的润滑脂。"
                 },
                 {

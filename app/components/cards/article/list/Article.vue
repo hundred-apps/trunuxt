@@ -79,6 +79,7 @@
               width="80"
               height="80"
               loading="lazy"
+              v-bind="imgAttrs('artikel', article.imgFile)"
             />
           </div>
 

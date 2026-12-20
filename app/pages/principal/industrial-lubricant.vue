@@ -525,7 +525,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 const { t, tm, rt } = useI18n();
 const { trackWhatsAppClick } = useAnalytics();
 
-const heroImage = "/principal/lubricant/hero-lubricant.jpg";
+const heroImage = "/principal/lubricant/hero-lubricant.webp";
 
 // Helper: ambil array dari pesan i18n
 const i18nArr = (key: string) => {

@@ -1470,23 +1470,23 @@
           "items": [
             {
               "name": "Automotive",
-              "image": "https://fe-migration.trumecs.com/principal/machining/automotive-2.png"
+              "image": "/principal/machining/automotive-2.webp"
             },
             {
               "name": "Food & Beverage",
-              "image": "https://fe-migration.trumecs.com/principal/machining/fnb-2.png"
+              "image": "/principal/machining/fnb-2.webp"
             },
             {
               "name": "Manufacturing",
-              "image": "https://fe-migration.trumecs.com/principal/machining/manufacture-2.png"
+              "image": "/principal/machining/manufacture-2.webp"
             },
             {
               "name": "Mill",
-              "image": "https://fe-migration.trumecs.com/principal/machining/mill-2.png"
+              "image": "/principal/machining/mill-2.webp"
             },
             {
               "name": "Textile",
-              "image": "https://fe-migration.trumecs.com/principal/machining/textile-2.png"
+              "image": "/principal/machining/textile-2.webp"
             }
           ]
         },
@@ -2111,7 +2111,7 @@
             },
             {
               "name": "Chain",
-              "image": "/principal/conveyor/chain-conveyor.jpg",
+              "image": "/principal/conveyor/chain-conveyor.webp",
               "description": "Conveyor chains for power transmission and material transport in chain conveyors.",
               "specs": [
                 "Roller/attachment chains",
@@ -2188,7 +2188,7 @@
             },
             {
               "name": "Ports & Logistics",
-              "image": "/principal/conveyor/logistic-con.png"
+              "image": "/principal/conveyor/logistic-con.webp"
             }
           ]
         },
@@ -2219,7 +2219,7 @@
                 "Curves & diverging",
                 "For pallets & cartons"
               ],
-              "image": "/principal/conveyor/roller-con.png"
+              "image": "/principal/conveyor/roller-con.webp"
             },
             {
               "title": "Chain Conveyor",
@@ -2272,7 +2272,7 @@
             {
               "title": "Vertical Spiral Conveyor",
               "icon": "mdi:rotate-3d-variant",
-              "image": "/principal/conveyor/spiral-con.jpg",
+              "image": "/principal/conveyor/spiral-con.webp",
               "description": "A vertical spiral conveyor to move products up/down between levels continuously with a very compact footprint.",
               "features": [
                 "Continuous spiral path",
@@ -3812,7 +3812,7 @@
                 },
                 {
                   "name": "High Temperature Bearing Grease",
-                  "image": "/principal/bearing/grease-bearing.jpg",
+                  "image": "/principal/bearing/grease-bearing.webp",
                   "description": "Grease for high-temperature and heavy-load applications."
                 },
                 {

@@ -68,7 +68,7 @@
             <div class="relative rounded-2xl overflow-hidden">
               <AppImage
                 class="w-full h-auto object-contain mix-blend-multiply"
-                src="https://fe-migration.trumecs.com/principal/struman/struman-all.png"
+                src="/principal/struman/struman-all.webp"
                 alt="STRUMAN All"
                 width="600"
                 height="600"
@@ -422,7 +422,7 @@ const selectedProductId = ref<string | null>(null);
 
 const useCases = [
   {
-    image: "https://fe-migration.trumecs.com/principal/struman/struman-10.png",
+    image: "/principal/struman/struman-10.webp",
     title: "Rumah & Hunian",
     description:
       "Backup listrik saat PLN padam. Cocok diisi dari panel surya di atap untuk menekan tagihan listrik bulanan.",
@@ -436,21 +436,21 @@ const useCases = [
     recommendation: "Rekomendasi: HS1800 / HS3600",
   },
   {
-    image: "https://fe-migration.trumecs.com/principal/struman/struman-5.png",
+    image: "/principal/struman/struman-5.webp",
     title: "Kantor & Komersial",
     description:
       "Backup daya untuk operasional kantor yang tidak boleh terhenti. Tidak perlu instalasi — plug and play.",
     recommendation: "Rekomendasi: G24 PRO / M50",
   },
   {
-    image: "https://fe-migration.trumecs.com/principal/struman/struman-8.png",
+    image: "/principal/struman/struman-8.webp",
     title: "Medis & Klinik",
     description:
       "Pure Sine Wave output menjaga peralatan medis sensitif dari distorsi listrik. Aman untuk alat diagnostik dan monitoring.",
     recommendation: "Rekomendasi: M50 / HS3600",
   },
   {
-    image: "https://fe-migration.trumecs.com/principal/struman/struman-9.png",
+    image: "/principal/struman/struman-9.webp",
     title: "Konstruksi & Lapangan",
     description:
       "Pengganti genset berbahan bakar yang berisik dan berbau. Daya besar untuk peralatan kerja berat di lokasi proyek terpencil.",

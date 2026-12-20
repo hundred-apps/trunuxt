@@ -112,9 +112,9 @@ export function remoteImageUrl(kind: ImageKind, file: string): string {
 /**
  * Rantai sumber untuk satu gambar.
  *
- * Semua gambar dilayani dari mirror lokal (public/image/...).
- * Kalau file-nya tidak ada di sana -> langsung pakai /image/noimage.png,
- * tidak ada request bolak-balik ke server lain.
+ * 1. file lokal hasil mirror (public/image/...)
+ * 2. server API (https://migrationbe.trumecs.com/...)
+ * 3. /image/noimage.png
  */
 export function imageSources(kind: ImageKind, file: string): string[] {
   const raw = String(file || "").trim();
@@ -123,7 +123,7 @@ export function imageSources(kind: ImageKind, file: string): string[] {
   if (isAbsoluteUrl(raw)) return [raw];
   // tidak ada di mirror lokal -> langsung noimage (tanpa request sia-sia)
   if (isMissingImage(kind, raw)) return [NO_IMAGE];
-  return [localImageUrl(kind, raw), NO_IMAGE];
+  return [localImageUrl(kind, raw), remoteImageUrl(kind, raw), NO_IMAGE];
 }
 
 /** Src pertama (yang dipakai <img src>). */

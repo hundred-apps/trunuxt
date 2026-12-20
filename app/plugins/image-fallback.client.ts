@@ -11,21 +11,35 @@
 
 import { nextImageSource } from "~/utils/imageUrl";
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   if (import.meta.server) return;
+
+  const fallback = (el: HTMLImageElement) => {
+    if (!el.dataset.imgKind) return;
+    // jangan loop endlessly
+    if (el.dataset.imgStep === "done") return;
+    const next = nextImageSource(el);
+    if (!next) return;
+    el.removeAttribute("srcset");
+    el.src = next;
+  };
 
   window.addEventListener(
     "error",
     (event) => {
       const el = event.target as HTMLImageElement | null;
       if (!el || el.tagName !== "IMG") return;
-      if (!el.dataset.imgKind) return;
-      // jangan loop endlessly
-      if (el.dataset.imgStep === "done") return;
-      const next = nextImageSource(el);
-      if (!next) return;
-      el.src = next;
+      fallback(el);
     },
     true
   );
+
+  // Tangani gambar SSR eager yang sudah gagal dimuat sebelum plugin client aktif.
+  nuxtApp.hook("app:mounted", () => {
+    document
+      .querySelectorAll<HTMLImageElement>("img[data-img-kind]")
+      .forEach((el) => {
+        if (el.complete && el.naturalWidth === 0) fallback(el);
+      });
+  });
 });
