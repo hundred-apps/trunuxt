@@ -143,15 +143,26 @@ const STATUS_LIST = ["show", "draft", "hidden"];
 const API_PAGE_SIZE = 100;
 const API_CONCURRENCY = 8;
 
-// ---- Cache module-level (hanya di browser, tidak masuk payload SSR) ----
-const cacheProducts = ref<AdminProduct[]>([]);
-const cacheLoaded = ref(false);
-let inflight: Promise<void> | null = null;
+// ---- Cache module-level (hanya di browser, tidak masuk payload SSR / memori server) ----
+const sharedCacheProducts = ref<AdminProduct[]>([]);
+const sharedCacheLoaded = ref(false);
+let sharedInflight: Promise<void> | null = null;
 
 export function useAdminProducts() {
   const adminStore = useAdminStore();
   const config = useRuntimeConfig();
   const tagsStore = useProductTags();
+  const cacheProducts = import.meta.client
+    ? sharedCacheProducts
+    : ref<AdminProduct[]>([]);
+  const cacheLoaded = import.meta.client ? sharedCacheLoaded : ref(false);
+  let localInflight: Promise<void> | null = null;
+  const getInflight = () =>
+    import.meta.client ? sharedInflight : localInflight;
+  const setInflight = (p: Promise<void> | null) => {
+    if (import.meta.client) sharedInflight = p;
+    else localInflight = p;
+  };
 
   const loading = ref(false);
   const saving = ref(false);
@@ -255,9 +266,10 @@ export function useAdminProducts() {
   // Muat seluruh produk (semua status) - cukup sekali per sesi
   async function loadProducts(force = false) {
     if (!force && cacheLoaded.value) return;
-    if (inflight) return inflight;
+    const active = getInflight();
+    if (active) return active;
 
-    inflight = (async () => {
+    const run = (async () => {
       try {
       const perStatus = await Promise.all(
         STATUS_LIST.map((s) => fetchAllByStatus(s))
@@ -280,10 +292,11 @@ export function useAdminProducts() {
       }
     })();
 
+    setInflight(run);
     try {
-      await inflight;
+      await run;
     } finally {
-      inflight = null;
+      setInflight(null);
     }
   }
 

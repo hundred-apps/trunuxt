@@ -41,12 +41,17 @@ const sharedProductTagItems = ref<ProductTagItem[]>([]);
 export function useProductTags() {
   const { locale } = useI18n();
 
-  // ---- State bersama (shared antar halaman & composable) ----
-  // Data diambil 1x saja lalu di-cache di module scope
-  const loading = sharedLoading;
-  const loaded = sharedLoaded;
-  const tags = sharedTags;
-  const productTagItems = sharedProductTagItems;
+  // ---- State bersama (shared hanya di client; per-request di SSR) ----
+  const loading = import.meta.client ? sharedLoading : ref(false);
+  const loaded = import.meta.client ? sharedLoaded : ref(false);
+  const tags = import.meta.client ? sharedTags : ref<Tag[]>([]);
+  const productTagItems = import.meta.client ? sharedProductTagItems : ref<ProductTagItem[]>([]);
+  let localInflightLoad: Promise<void> | null = null;
+  const getInflightLoad = () => (import.meta.client ? inflightLoad : localInflightLoad);
+  const setInflightLoad = (p: Promise<void> | null) => {
+    if (import.meta.client) inflightLoad = p;
+    else localInflightLoad = p;
+  };
 
   // ============ INDEXES (lookup O(1), bukan scan berulang) ============
 
@@ -215,10 +220,11 @@ export function useProductTags() {
 
   async function load() {
     if (loaded.value) return;
-    if (inflightLoad) return inflightLoad;
+    const active = getInflightLoad();
+    if (active) return active;
 
     loading.value = true;
-    inflightLoad = (async () => {
+    const run = (async () => {
       try {
         const [tagsRes, ptRes] = await Promise.all([
           useFetchApi<BaseResponse<Tag[]>>("tags/read-es", "tags-read", "get", null),
@@ -243,11 +249,12 @@ export function useProductTags() {
       } finally {
         loading.value = false;
         loaded.value = true;
-        inflightLoad = null;
+        setInflightLoad(null);
       }
     })();
 
-    return inflightLoad;
+    setInflightLoad(run);
+    return run;
   }
 
   return {

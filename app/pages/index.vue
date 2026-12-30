@@ -18,19 +18,17 @@
                 class="block w-full"
                 @click="onSlideClick(index)"
               >
-                <NuxtImg
+                <img
                   :src="slide.image"
+                  :srcset="slide.srcset"
                   :alt="slide.alt"
                   class="w-full block h-auto object-contain lg:h-[660px] lg:object-cover"
                   :loading="index === 0 ? 'eager' : 'lazy'"
                   :fetchpriority="index === 0 ? 'high' : 'auto'"
-                  :preload="index === 0"
                   decoding="async"
-                  sizes="100vw sm:100vw md:100vw lg:1280px"
+                  sizes="100vw"
                   width="1280"
                   height="660"
-                  format="webp"
-                  quality="70"
                 />
               </component>
             </div>
@@ -932,23 +930,27 @@ const slides = computed(() => [
     alt: $t("page.home.heroBanners.struman"),
     link: `${siteUrl}/principal/struman`,
     image: staticImg("/public/banner/promo-home/banner-struman.png"),
+    srcset: staticImgSrcset("/public/banner/promo-home/banner-struman.png"),
     external: false,
   },
   {
     alt: $t("page.home.heroBanners.trumecs"),
     link: `${siteUrl}/promo`,
     image: staticImg("/public/banner/home-mobile/6.png"),
+    srcset: staticImgSrcset("/public/banner/home-mobile/6.png"),
     external: false,
   },
   {
     alt: $t("page.home.heroBanners.steps"),
     link: "",
     image: staticImg("/public/banner/home-mobile/7.png"),
+    srcset: staticImgSrcset("/public/banner/home-mobile/7.png"),
     external: false,
   },
   {
     alt: $t("page.home.heroBanners.scrap"),
     image: staticImg("/public/banner/promo-home/banner-scrap-utama.png"),
+    srcset: staticImgSrcset("/public/banner/promo-home/banner-scrap-utama.png"),
     external: false,
     scrap: true,
   },
@@ -956,6 +958,7 @@ const slides = computed(() => [
     alt: $t("page.home.heroBanners.creditCard"),
     link: `${siteUrl}/article/pembayaran-transaksi-atau-invoice-dengan-kartu-kredit`,
     image: staticImg("/public/banner/promo-home/banner-cc.png"),
+    srcset: staticImgSrcset("/public/banner/promo-home/banner-cc.png"),
     external: false,
   },
 ]);
@@ -1014,15 +1017,18 @@ const { data: featuredGroupsData, pending: loadingFeatured } =
         }
       };
 
-      const catRes = await apiFetch("category-read-es", "get", null);
-      if (
-        catRes.status !== "success" ||
-        !catRes.data?.payload?.category?.products
-      ) {
-        return [];
+      let roots: any[] =
+        categoriesData.value?.data?.payload?.category?.products || [];
+      if (!roots.length) {
+        const catRes = await apiFetch("category-read-es", "get", null);
+        if (
+          catRes.status !== "success" ||
+          !catRes.data?.payload?.category?.products
+        ) {
+          return [];
+        }
+        roots = catRes.data.payload.category.products;
       }
-
-      const roots: any[] = catRes.data.payload.category.products;
       const lower = (s: any) => String(s || "").toLowerCase();
       // Pelumas & Ban dipaksa ke paling bawah, sisanya diacak
       const pinned = roots.filter((r) =>
@@ -1201,12 +1207,15 @@ const { data: showcaseData } = await useAsyncData(
       }
     };
 
-    const res = await apiFetch("category-read-es", "get", null);
-    if (res.status !== "success" || !res.data?.payload?.category?.products) {
-      return [];
+    let roots: any[] =
+      categoriesData.value?.data?.payload?.category?.products || [];
+    if (!roots.length) {
+      const res = await apiFetch("category-read-es", "get", null);
+      if (res.status !== "success" || !res.data?.payload?.category?.products) {
+        return [];
+      }
+      roots = res.data.payload.category.products;
     }
-
-    const roots: any[] = res.data.payload.category.products;
     const lower = (s: any) => String(s || "").toLowerCase();
     const available = roots.filter((r) =>
       showcaseBgNames.some((name) => lower(name) === lower(r.name))

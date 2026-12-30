@@ -8,7 +8,7 @@ const isProd = process.env.NODE_ENV === "production";
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
-  devtools: { enabled: true },
+  devtools: { enabled: isDev },
   ssr: true,
   pages: true,
   app: {
@@ -101,9 +101,6 @@ export default defineNuxtConfig({
     "@nuxt/icon",
     "@nuxtjs/i18n",
     "@nuxtjs/seo",
-    "@nuxtjs/robots",
-    "@nuxtjs/sitemap",
-    "@nuxtjs/device",
     "@element-plus/nuxt",
     // "nuxt-schema-org",
     "nuxt-gtag",
@@ -119,7 +116,7 @@ export default defineNuxtConfig({
       "fe-migration.trumecs.com",
       "migrationbe.trumecs.com",
     ],
-    format: ["avif", "webp"],
+    format: ["webp"],
     quality: 70,
     screens: {
       xs: 375,
@@ -151,9 +148,12 @@ export default defineNuxtConfig({
 
   elementPlus: {},
   icon: {
-    // "/api/**" diproxy ke backend (lihat routeRules), jadi endpoint ikon
-    // lokal harus memakai path lain agar tidak ikut ter-proxy.
-    localApiEndpoint: "/_nuxt_icon",
+    provider: "iconify",
+    serverBundle: false,
+    clientBundle: {
+      scan: true,
+      sizeLimitKb: 512,
+    },
   },
   gtag: {
     id: process.env.NUXT_PUBLIC_GTAG_ID,
@@ -176,6 +176,7 @@ export default defineNuxtConfig({
   },
 
   ogImage: { enabled: false },
+  linkChecker: { enabled: false },
 
   // Redirect slug legal versi Indonesia -> versi Inggris.
   // Hanya berlaku untuk route Nuxt, tidak menyentuh URL CI3.
@@ -199,7 +200,7 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: "node-server",
-    bundleDependencies: true,
+    sourceMap: false,
     // JANGAN pakai nitro.routeRules.cache untuk /_ipx/**: ipx mengirim
     // response streaming, sedangkan cache handler Nitro menunggu response
     // selesai -> request /_ipx/ hang (gambar tidak ter-load di lokal).

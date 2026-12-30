@@ -38,17 +38,19 @@ export interface ArticleTagItem {
   count: number;
 }
 
-// Cache di module scope (bukan useState) supaya tidak ikut ter-serialize
-// ke payload SSR. Data artikel cukup besar, tidak perlu SSR.
-let cache: {
+interface ArticleTagCache {
   articles: RawArticle[];
   scannedPages: number;
   totalPages: number;
   totalData: number;
   done: boolean;
-} | null = null;
+}
 
-function ensureCache() {
+// Cache di module scope (hanya dipakai di client) supaya tidak ikut
+// ter-serialize ke payload SSR maupun tertahan di memori server.
+let cache: ArticleTagCache | null = null;
+
+function ensureCache(): ArticleTagCache {
   if (!cache) {
     cache = {
       articles: [],
@@ -194,8 +196,30 @@ export function useArticleTags() {
   const totalData = ref(0);
   const progress = ref(0);
 
+  const localCache: ArticleTagCache = {
+    articles: [],
+    scannedPages: 0,
+    totalPages: 0,
+    totalData: 0,
+    done: false,
+  };
+  let localQueue: Promise<unknown> = Promise.resolve();
+
+  const getCache = (): ArticleTagCache =>
+    import.meta.client ? ensureCache() : localCache;
+
+  const runEnqueued = <T>(fn: () => Promise<T>): Promise<T> => {
+    if (import.meta.client) return enqueue(fn);
+    const run = localQueue.then(fn, fn);
+    localQueue = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  };
+
   const syncFromCache = () => {
-    const c = ensureCache();
+    const c = getCache();
     articles.value = c.articles;
     scannedPages.value = c.scannedPages;
     totalData.value = c.totalData;
@@ -217,7 +241,7 @@ export function useArticleTags() {
 
   /** Satu chunk berikutnya (versi internal, tanpa antrean). */
   const scanStep = async (): Promise<boolean> => {
-    const c = ensureCache();
+    const c = getCache();
     const nextPage = c.scannedPages + 1;
 
     if (c.totalPages > 0 && nextPage > c.totalPages) {
@@ -257,14 +281,14 @@ export function useArticleTags() {
   };
 
   /** Scan satu chunk berikutnya. Return true jika masih ada halaman. */
-  const scanNext = (): Promise<boolean> => enqueue(scanStep);
+  const scanNext = (): Promise<boolean> => runEnqueued(scanStep);
 
   /** Scan bertahap: pastikan minimal `minMatches` artikel untuk sebuah tag */
   const scanUntil = async (
     tagSlug: string,
     minMatches: number
   ): Promise<void> => {
-    const c = ensureCache();
+    const c = getCache();
 
     // PENTING: cache module sudah bisa terisi dari halaman sebelumnya
     // (mis. user datang dari /article/tag). Tanpa sync di sini, `articles`
@@ -295,11 +319,11 @@ export function useArticleTags() {
 
     // `scanNext()` di-enqueue sendiri, jadi di dalam enqueue harus pakai
     // `scanStep()` langsung atau akan deadlock (menunggu dirinya sendiri).
-    await enqueue(async () => {
+    await runEnqueued(async () => {
       let guard = 0;
       while (guard < 50) {
         guard++;
-        const c = ensureCache();
+        const c = getCache();
         if (c.done) break;
         const more = await scanStep();
         if (!more) break;
@@ -465,7 +489,7 @@ export function useArticleTags() {
    * (`article-read-es`) namun dirujuk dari chip tag pada halaman detail.
    */
   const addArticle = (raw: RawArticle): void => {
-    const c = ensureCache();
+    const c = getCache();
     if (c.articles.some((a) => String(a.id) === String(raw.id))) return;
     c.articles.push(raw);
     // Ref elements dalam syncFromCache menunjuk ke objek array yang sama,

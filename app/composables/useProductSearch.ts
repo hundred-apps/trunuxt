@@ -26,12 +26,13 @@ export function useProductSearch() {
 
   const loadingCatalog = ref(false);
   const loadingKeyword = ref(false);
-  // ---- State produk & kategori (shared + cache antar navigasi) ----
-  const categories = sharedCategories;
-  const allProducts = sharedAllProducts;
-  const allBrands = sharedAllBrands;
-  const productsLoaded = sharedProductsLoaded;
-  const categoriesLoaded = sharedCategoriesLoaded;
+  // ---- State produk & kategori (shared hanya di client; per-request di SSR) ----
+  const categories = import.meta.client ? sharedCategories : ref<ProductCategory[]>([]);
+  const allProducts = import.meta.client ? sharedAllProducts : ref<Product[]>([]);
+  const allBrands = import.meta.client ? sharedAllBrands : ref<Brand[]>([]);
+  const productsLoaded = import.meta.client ? sharedProductsLoaded : ref(false);
+  const categoriesLoaded = import.meta.client ? sharedCategoriesLoaded : ref(false);
+  const keywordCache = import.meta.client ? sharedKeywordCache : new Map<string, Product[]>();
   const selectedCategoryIds = ref<number[]>([]);
   const selectedBrandId = ref<number | null>(null);
   const selectedTagIds = ref<Array<string | number>>([]);
@@ -196,7 +197,7 @@ export function useProductSearch() {
       return inflightKeywordPromise;
     }
 
-    const cached = sharedKeywordCache.get(kw);
+    const cached = keywordCache.get(kw);
     if (cached) {
       keywordResults.value = [...cached];
       activeSearchKeyword.value = kw;
@@ -267,11 +268,11 @@ export function useProductSearch() {
 
         if (reqSeq !== searchRequestSeq) return;
 
-        if (sharedKeywordCache.size >= KEYWORD_CACHE_MAX) {
-          const oldestKey = sharedKeywordCache.keys().next().value;
-          if (oldestKey !== undefined) sharedKeywordCache.delete(oldestKey);
+        if (keywordCache.size >= KEYWORD_CACHE_MAX) {
+          const oldestKey = keywordCache.keys().next().value;
+          if (oldestKey !== undefined) keywordCache.delete(oldestKey);
         }
-        sharedKeywordCache.set(kw, [...keywordResults.value]);
+        keywordCache.set(kw, [...keywordResults.value]);
 
         await tagsPromise;
         if (keywordResults.value.length === 0) {
